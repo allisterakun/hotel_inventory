@@ -2,11 +2,29 @@
 
 Shows how many rooms of each type an IHG hotel has left for your dates, with cash price, points price, and cents per point. IHG's website receives these counts but mostly doesn't display them.
 
-You paste [`ihg-inventory.js`](ihg-inventory.js) into your browser's console on an IHG room-rate page. It reads the search result the page has already saved in that tab. It doesn't book anything or change your account.
+There are two versions with the same numbers:
+
+- **Userscript** ([`ihg-inventory.user.js`](ihg-inventory.user.js)): shows a panel on IHG's page automatically. Install it once with Tampermonkey.
+- **Console script** ([`ihg-inventory.js`](ihg-inventory.js)): paste it into the browser's console each time. No extension needed.
+
+Both read the search result the page has already saved in that tab. They don't book anything or change your account.
 
 Last tested: December 22, 2026.
 
-## Quick start
+## Userscript
+
+1. **Install [Tampermonkey](https://www.tampermonkey.net/)** in Chrome or Firefox. In Chrome, also open the extension's details page and turn on **Allow User Scripts**, or **Developer mode** in older versions.
+2. **Open [this install link](https://raw.githubusercontent.com/allisterakun/hotel_inventory/main/ihg/ihg-inventory.user.js)** and click Install.
+3. **Search on ihg.com** and choose a hotel. The "Rooms left" panel appears at the bottom left of the "Select your room" page.
+
+The panel updates when you change hotel or dates. Rooms you can book with points are listed first, then the rest, cheapest first in each group.
+
+- Click the panel's title to collapse or expand it. It remembers your choice.
+- Click **Refresh** to reload the page with fresh data from IHG.
+
+Tampermonkey checks for new versions and updates the script by itself.
+
+## Console script
 
 1. **Sign in** to ihg.com if you want member benefits, such as the cardmember fourth night free, included.
 2. **Search** for a hotel and dates, then open the hotel's "Select your room" page. Wait for the rooms to appear.
@@ -32,6 +50,8 @@ MSYPS 2027-01-11 → 2027-01-15 (4 nights) | free reward nights applied: 1
 One King Premium City View is left, and it can be booked with cash or points. Both suites have six left, but can't be booked with points for this whole stay.
 
 ## Columns
+
+These are the console script's column names. The panel uses slightly different ones: `Cash left`, `Points left`, and `¢/point`. It shows `–` where the console shows `-`, and the room code when you hover over a row.
 
 | Column | Meaning |
 |---|---|
@@ -63,18 +83,18 @@ All prices are for one room.
 
 The IHG cardmember benefit applies to points stays only. When you're signed in with an eligible account, IHG applies it to the search result and the script picks it up.
 
-Check `free reward nights applied` in the first line of output:
+Check `free reward nights applied` in the console output, or `free with points` in the panel's title:
 
 | Stay | Expected |
 |---|---|
 | 4–7 nights | 1 |
 | 8–11 nights | 2 |
 
-If it shows 0 on a stay of four or more nights, either you were signed out when you searched, the account doesn't have the benefit, or no room can be booked with points for the whole stay.
+If it shows 0, or the panel doesn't mention free nights, on a stay of four or more nights, either you were signed out when you searched, the account doesn't have the benefit, or no room can be booked with points for the whole stay.
 
 ## Refreshing the data
 
-IHG saves search results in the tab, so repeating a search can show old counts. To get fresh data, run this, wait for the page to load, then run the script again:
+IHG saves search results in the tab, so repeating a search can show old counts. In the panel, click **Refresh**. In the console, run this, wait for the page to load, then run the script again:
 
 ```js
 sessionStorage.removeItem('CACHE_STORAGE'); location.reload()
@@ -104,10 +124,11 @@ To find a hotel's code, open its page on ihg.com. It's the five-character part b
 
 | Problem | Fix |
 |---|---|
-| `No room data for …` | Wait for the rooms to load and rerun. If IHG sent you to the hotel list instead, the hotel has no rooms for those dates. |
+| The panel doesn't appear | Check that Tampermonkey and the script are on, and that Chrome's **Allow User Scripts** setting is on. The panel only shows on the "Select your room" page. |
+| `No room data for …`, or the panel keeps waiting | Wait for the rooms to load and rerun. If IHG sent you to the hotel list instead, the hotel has no rooms for those dates. |
 | 404 page | Add `qDest` to the URL and check the hotel code. |
 | Counts look old | [Refresh the data](#refreshing-the-data). |
-| USD and Cents/point show `-` at a hotel abroad | The exchange rate didn't load. Rerun the script. The other columns are still right. |
+| USD and Cents/point show `-` at a hotel abroad | The exchange rate didn't load. Rerun the script, or click **Refresh** in the panel. The other columns are still right. |
 | `No room data` on every hotel | IHG has probably changed its site. See [If it stops working](#if-it-stops-working). |
 
 ## Limits
@@ -120,7 +141,7 @@ To find a hotel's code, open its page on ihg.com. It's the five-character part b
 
 ## Privacy
 
-The script reads data already in your browser tab. At hotels that don't price in US dollars, it makes one request to `open.er-api.com` for an exchange rate. That request contains the currency code but no hotel, date, or account details. Like any web request, it does reveal your IP address.
+Both versions read data already in your browser tab. The userscript runs only on ihg.com search pages and saves one setting there: whether the panel is open. At hotels that don't price in US dollars, the script makes a request to `open.er-api.com` for an exchange rate. That request contains the currency code but no hotel, date, or account details. Like any web request, it does reveal your IP address.
 
 ## How it works
 
@@ -153,7 +174,7 @@ IHG doesn't document or support this data, so it can change or disappear at any 
 2. Load a room-rate page and filter for `offers`.
 3. Search the response for `numberOfAvailableProducts`.
 
-If the field is there, IHG probably changed how the page saves results, and steps 1 and 2 of the script need updating. If it's gone, IHG has stopped sending the counts.
+If the field is there, IHG probably changed how the page saves results, and steps 1 and 2 of both scripts need updating. If it's gone, IHG has stopped sending the counts.
 
 ## Tested on
 
@@ -169,4 +190,6 @@ If the field is there, IHG probably changed how the page saves results, and step
 | InterContinental Paris Le Grand | PARHB | EUR | 4 nights |
 | InterContinental Bangkok | BKKHB | THB | 4 nights |
 
-The Fontenot tests used earlier versions of the script. The current version was tested on the other eight hotels.
+The Fontenot tests used earlier versions of the console script. The current version was tested on the other eight hotels.
+
+The userscript's code was tested on Kimpton Shinjuku Tokyo and InterContinental Tokyo Bay (TYOHB) by running it directly in the page, not through Tampermonkey.

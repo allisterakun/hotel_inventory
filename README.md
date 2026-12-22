@@ -11,3 +11,7 @@ Each chain has its own folder with a script and documentation.
 The scripts only read data. They don't book anything or change your account.
 
 This project isn't affiliated with or supported by any hotel chain. The scripts rely on undocumented website data, so they can stop working at any time.
+
+## License
+
+[MIT](LICENSE)
